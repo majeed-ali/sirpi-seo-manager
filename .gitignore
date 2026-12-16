@@ -20,3 +20,7 @@ desktop.ini
 wp-config.php
 docker-compose.yml
 docker-compose*.yml
+
+# Database dumps (contain customer data and API keys)
+*.sql
+*.sql.gz

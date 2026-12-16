@@ -82,10 +82,44 @@
         },
 
         /**
+         * Get the post title from the classic editor or the block editor.
+         *
+         * @return {string}
+         */
+        getPostTitle: function() {
+            var $classic = $('#title');
+            if ($classic.length) {
+                return String($classic.val() || '').trim();
+            }
+
+            if (window.wp && wp.data && typeof wp.data.select === 'function') {
+                var editor = wp.data.select('core/editor');
+                if (editor && typeof editor.getEditedPostAttribute === 'function') {
+                    return String(editor.getEditedPostAttribute('title') || '').trim();
+                }
+            }
+
+            return '';
+        },
+
+        /**
          * Initialize title preview functionality.
          */
         initTitlePreview: function() {
+            var self = this;
             this.updateTitlePreview();
+
+            // Block editor: refresh the preview when the post title changes.
+            if (window.wp && wp.data && typeof wp.data.subscribe === 'function' && !$('#title').length) {
+                var lastTitle = self.getPostTitle();
+                wp.data.subscribe(function() {
+                    var current = self.getPostTitle();
+                    if (current !== lastTitle) {
+                        lastTitle = current;
+                        self.updateTitlePreview();
+                    }
+                });
+            }
         },
 
         /**
@@ -97,29 +131,28 @@
                 return;
             }
 
-            var $metaTitle = $('#sirpi_meta_title');
-            var $postTitle = $('#title');
             var separator = ' | ';
-            var siteName = $('body').data('wp-site-name') || '';
+            var siteName = '';
 
-            // Try to get site name from localized data.
-            if (typeof sirpiAdmin !== 'undefined' && sirpiAdmin.siteName) {
-                siteName = sirpiAdmin.siteName;
+            if (typeof sirpiAdmin !== 'undefined') {
+                siteName = sirpiAdmin.siteName || '';
+                if (sirpiAdmin.separator) {
+                    separator = ' ' + sirpiAdmin.separator + ' ';
+                }
             }
 
+            var metaTitle = String($('#sirpi_meta_title').val() || '').trim();
             var title = '';
 
-            if ($metaTitle.val().trim() !== '') {
-                title = $metaTitle.val().trim();
-            } else if ($postTitle.val().trim() !== '') {
-                title = $postTitle.val().trim();
+            if (metaTitle !== '') {
+                // A custom SEO title is used as-is (same as on the front end).
+                title = metaTitle;
             } else {
-                title = $preview.data('default-title') || 'Post Title';
-            }
-
-            // Append site name for preview.
-            if (title && siteName) {
-                title = title + separator + siteName;
+                var postTitle = this.getPostTitle();
+                title = (postTitle !== '' ? postTitle : 'Post Title');
+                if (siteName) {
+                    title = title + separator + siteName;
+                }
             }
 
             $preview.text(title);
@@ -149,10 +182,16 @@
                 }
 
                 // Create the media frame.
+                if (!window.wp || !wp.media) {
+                    return;
+                }
+
+                var l10n = (typeof sirpiAdmin !== 'undefined') ? sirpiAdmin : {};
+
                 frame = wp.media({
-                    title: sirpiAdmin ? sirpiAdmin.mediaTitle : 'Select Image',
+                    title: l10n.mediaTitle || 'Select Image',
                     button: {
-                        text: sirpiAdmin ? sirpiAdmin.mediaButton : 'Use Image'
+                        text: l10n.mediaButton || 'Use Image'
                     },
                     multiple: false,
                     library: {
@@ -167,9 +206,9 @@
                     // Set the input value.
                     $input.val(attachment.id);
 
-                    // Show the preview.
-                    var imgHtml = '<img src="' + attachment.sizes.medium.url + '" alt="' + attachment.alt + '" />';
-                    $preview.html(imgHtml);
+                    // Show the preview (small images have no "medium" size).
+                    var src = (attachment.sizes && attachment.sizes.medium) ? attachment.sizes.medium.url : attachment.url;
+                    $preview.empty().append($('<img />', { src: src, alt: attachment.alt || '' }));
 
                     // Show remove button.
                     $removeBtn.show();

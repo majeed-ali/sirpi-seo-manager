@@ -5,7 +5,7 @@ Tags: seo, meta tags, open graph, xml sitemap, breadcrumbs
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,15 +41,15 @@ Yes, Sirpi SEO Manager works with any WordPress theme. The meta tags are injecte
 
 = How do I display breadcrumbs on my site? =
 
-Add `<?php sirpi_breadcrumbs(); ?>` to your theme template files where you want breadcrumbs to appear.
+Add `<?php sirpi_seo_breadcrumbs(); ?>` to your theme template files where you want breadcrumbs to appear.
 
 = How do I display the SEO title in my theme? =
 
-Use `<?php echo sirpi_title(); ?>` in your theme files.
+Use `<?php echo sirpi_seo_title(); ?>` in your theme files.
 
 = How do I get the meta description programmatically? =
 
-Use `<?php echo sirpi_description(); ?>` in your theme files.
+Use `<?php echo sirpi_seo_description(); ?>` in your theme files.
 
 = Will this plugin conflict with other SEO plugins? =
 
@@ -65,6 +65,31 @@ The XML sitemap is automatically generated and accessible at `/sitemap.xml` on y
 2. SEO meta box on the post edit screen.
 
 == Changelog ==
+
+= 1.0.7 =
+* Fix: Fatal "Cannot redeclare sirpi_breadcrumbs()" with the Sirpi theme. Template tags are now sirpi_seo_breadcrumbs(), sirpi_seo_title(), sirpi_seo_description() and sirpi_seo_focus_keyword(); the breadcrumb filter is now sirpi_seo_breadcrumb.
+
+= 1.0.6 =
+* Fix: Elementor control registration no longer queries Elementor's control stack while it is being built.
+* Fix: Elementor page-settings sync only runs in the admin/editor, never on front-end requests.
+
+= 1.0.5 =
+* Fix: Duplicate-copy check wrongly detected the plugin itself, so the plugin did not run at all in 1.0.2-1.0.4.
+
+= 1.0.4 =
+* Fix: Show an admin notice (with file path) when another copy of the plugin is already loaded, instead of failing silently.
+
+= 1.0.3 =
+* New: Settings page reorganised into sections, with fields for Google/Bing verification, X/Twitter username and default keywords.
+* New: "Settings" link on the Plugins screen; SEO menu moved next to Settings.
+* Fix: Elementor SEO Settings panel now uses Elementor's documented Page Settings hooks.
+
+= 1.0.2 =
+* New: SEO Settings panel in the Elementor editor (Page Settings > SEO Settings), synced with the block/classic editor meta box.
+* Fix: Possible fatal error on taxonomy pages when a canonical link could not be built.
+* Fix: Front-end output no longer relies on the global $post, which page builders can replace or empty.
+* Fix: Admin script error in the block editor that broke the SEO meta box.
+* Fix: Duplicate canonical, og:type and keywords tags.
 
 = 1.0.1 =
 * Security enhancement: Proper sanitization of nonces before verification.

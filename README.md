@@ -27,19 +27,19 @@ A comprehensive SEO plugin for WordPress with meta tags, XML sitemaps, Open Grap
 ### Display breadcrumbs in your theme
 
 ```php
-<?php sirpi_breadcrumbs(); ?>
+<?php sirpi_seo_breadcrumbs(); ?>
 ```
 
 ### Display the SEO title in your theme
 
 ```php
-<?php echo sirpi_title(); ?>
+<?php echo sirpi_seo_title(); ?>
 ```
 
 ### Get the meta description programmatically
 
 ```php
-<?php echo sirpi_description(); ?>
+<?php echo sirpi_seo_description(); ?>
 ```
 
 ### XML Sitemap
